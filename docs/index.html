@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pairfield — A visual experiment in representation learning</title>
+<meta name="description" content="Draw a digit and compare two neural networks trained with noisy pairs. Explore 400 held-out examples and the research behind them.">
+<link rel="stylesheet" href="style.css"><script src="live.js" defer></script></head>
+<body><header><a class="brand" href="#"><i></i>Pairfield</a><nav><a href="#results">Results</a><a href="paper.pdf">Paper ↗</a><a href="https://github.com/arjunkshah12345-hash/pairfield">GitHub ↗</a></nav></header>
+<main><div class="intro"><div class="mono">01 &nbsp; / &nbsp; Interactive experiment</div>
+<h1>Same digit, <em>different eyes.</em></h1>
+<p>One network sees pixels. Another sees edges. Can they find the same handwritten digit when half the training links are wrong?</p></div>
+<section class="lab" aria-label="Live retrieval">
+<div class="source"><div class="row"><b>Query</b><span class="tag" id="mode">Loading…</span></div>
+<canvas id="pad" width="256" height="256" aria-label="Draw a digit here"></canvas>
+<div class="row"><button id="random">Shuffle ↗</button><button id="clear">Clear &amp; draw</button></div></div>
+<div class="output"><div class="row"><b>Closest matches</b><span class="mono">400 candidates</span></div>
+<div id="models" aria-live="polite"></div>
+<div class="row foot"><span id="status">Loading model weights…</span><button id="switch">Show edges</button></div></div>
+</section>
+<p class="note">Draw on the grid or shuffle through test images. Rankings use cosine similarity. A match means the exact source image, even when several candidates show the same number. Your drawing stays on this device.</p>
+<section id="results"><div class="mono">02 &nbsp; / &nbsp; Evidence</div><h2>When do neighbors help?</h2>
+<p>We increased the weight of a training link for each neighbor its endpoints shared. The filter only sees the graph. Both networks still receive intact inputs.</p>
+<div class="row controls"><div><span class="dot"></span>Original &nbsp; <span class="dot mint"></span>Reweighted</div><select aria-label="Metric" id="metric"><option value="top1">Exact match</option><option value="top5">Top five</option></select></div>
+<div id="plot"></div><p class="note">Randomly replaced links in the gradient graph · Five splits · 400 test images per split · 297 paired examples for rotation · 1,100 training images</p>
+<div class="findings"><article><h3>The limit of the filter</h3><p id="hard"></p></article><article><h3>The baseline that won</h3><p>PCA matched 98.85% of images. Gradients come directly from pixels, so a linear method already preserves most of the information. The neural gains show how much damage the filter repairs.</p></article></div>
+</section>
+<section><div class="mono">03 &nbsp; / &nbsp; Source</div><h2>Read the original paper</h2>
+<p><a href="paper.pdf">Proving and Improving the Platonic Representation Hypothesis with JEPAs ↗</a><br>Randall Balestriero and Yann LeCun, 2026</p>
+<p class="note">Unmodified <a href="https://arxiv.org/abs/2610.39302">arXiv v1</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Pairfield is an independent study using a VICReg-style objective on the <a href="https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits">UCI digits dataset</a> by E. Alpaydin and C. Kaynak. It does not reproduce the paper’s image–text experiments.</p></section>
+</main><footer>Pairfield &nbsp; / &nbsp; 2026 <a href="#">Back to top ↑</a></footer></body></html>

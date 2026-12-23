@@ -1,0 +1,365 @@
+{
+  "rows": [
+    {
+      "seed": 0,
+      "noise": 0,
+      "method": "raw",
+      "shuffled": 0.0,
+      "top1": 0.345,
+      "top5": 0.705,
+      "mrr": 0.5155409410996267
+    },
+    {
+      "seed": 0,
+      "noise": 0,
+      "method": "topology",
+      "shuffled": 0.0,
+      "top1": 0.38,
+      "top5": 0.7525,
+      "mrr": 0.5420738291013719
+    },
+    {
+      "seed": 0,
+      "noise": 0.25,
+      "method": "raw",
+      "shuffled": 0.0075,
+      "top1": 0.275,
+      "top5": 0.645,
+      "mrr": 0.44378712299294903
+    },
+    {
+      "seed": 0,
+      "noise": 0.25,
+      "method": "topology",
+      "shuffled": 0.0025,
+      "top1": 0.35,
+      "top5": 0.7175,
+      "mrr": 0.5089795644074981
+    },
+    {
+      "seed": 0,
+      "noise": 0.5,
+      "method": "raw",
+      "shuffled": 0.0025,
+      "top1": 0.0225,
+      "top5": 0.1025,
+      "mrr": 0.08494550247172995
+    },
+    {
+      "seed": 0,
+      "noise": 0.5,
+      "method": "topology",
+      "shuffled": 0.0025,
+      "top1": 0.265,
+      "top5": 0.63,
+      "mrr": 0.42249326904683043
+    },
+    {
+      "seed": 0,
+      "noise": 0.75,
+      "method": "raw",
+      "shuffled": 0.0025,
+      "top1": 0.005,
+      "top5": 0.0325,
+      "mrr": 0.030962088215543984
+    },
+    {
+      "seed": 0,
+      "noise": 0.75,
+      "method": "topology",
+      "shuffled": 0.0025,
+      "top1": 0.005,
+      "top5": 0.0375,
+      "mrr": 0.03403210091653418
+    },
+    {
+      "seed": 1,
+      "noise": 0,
+      "method": "raw",
+      "shuffled": 0.005,
+      "top1": 0.385,
+      "top5": 0.75,
+      "mrr": 0.5451704059450131
+    },
+    {
+      "seed": 1,
+      "noise": 0,
+      "method": "topology",
+      "shuffled": 0.005,
+      "top1": 0.38,
+      "top5": 0.755,
+      "mrr": 0.543313086391163
+    },
+    {
+      "seed": 1,
+      "noise": 0.25,
+      "method": "raw",
+      "shuffled": 0.0025,
+      "top1": 0.2225,
+      "top5": 0.585,
+      "mrr": 0.3844955507767105
+    },
+    {
+      "seed": 1,
+      "noise": 0.25,
+      "method": "topology",
+      "shuffled": 0.005,
+      "top1": 0.385,
+      "top5": 0.735,
+      "mrr": 0.5449616767570522
+    },
+    {
+      "seed": 1,
+      "noise": 0.5,
+      "method": "raw",
+      "shuffled": 0.0025,
+      "top1": 0.1,
+      "top5": 0.335,
+      "mrr": 0.22597053922689675
+    },
+    {
+      "seed": 1,
+      "noise": 0.5,
+      "method": "topology",
+      "shuffled": 0.0,
+      "top1": 0.21,
+      "top5": 0.5825,
+      "mrr": 0.3829994256039535
+    },
+    {
+      "seed": 1,
+      "noise": 0.75,
+      "method": "raw",
+      "shuffled": 0.005,
+      "top1": 0.0125,
+      "top5": 0.0875,
+      "mrr": 0.06210823517890061
+    },
+    {
+      "seed": 1,
+      "noise": 0.75,
+      "method": "topology",
+      "shuffled": 0.0075,
+      "top1": 0.015,
+      "top5": 0.0875,
+      "mrr": 0.0687426290425971
+    },
+    {
+      "seed": 2,
+      "noise": 0,
+      "method": "raw",
+      "shuffled": 0.0,
+      "top1": 0.3825,
+      "top5": 0.7625,
+      "mrr": 0.5471719564153508
+    },
+    {
+      "seed": 2,
+      "noise": 0,
+      "method": "topology",
+      "shuffled": 0.0,
+      "top1": 0.4325,
+      "top5": 0.805,
+      "mrr": 0.5952274058506442
+    },
+    {
+      "seed": 2,
+      "noise": 0.25,
+      "method": "raw",
+      "shuffled": 0.0,
+      "top1": 0.16,
+      "top5": 0.4725,
+      "mrr": 0.3077211911207896
+    },
+    {
+      "seed": 2,
+      "noise": 0.25,
+      "method": "topology",
+      "shuffled": 0.0,
+      "top1": 0.3775,
+      "top5": 0.78,
+      "mrr": 0.5546240944350936
+    },
+    {
+      "seed": 2,
+      "noise": 0.5,
+      "method": "raw",
+      "shuffled": 0.005,
+      "top1": 0.0575,
+      "top5": 0.215,
+      "mrr": 0.15403100095887956
+    },
+    {
+      "seed": 2,
+      "noise": 0.5,
+      "method": "topology",
+      "shuffled": 0.0025,
+      "top1": 0.1725,
+      "top5": 0.495,
+      "mrr": 0.3231446418458551
+    },
+    {
+      "seed": 2,
+      "noise": 0.75,
+      "method": "raw",
+      "shuffled": 0.0025,
+      "top1": 0.01,
+      "top5": 0.0425,
+      "mrr": 0.04248376662629379
+    },
+    {
+      "seed": 2,
+      "noise": 0.75,
+      "method": "topology",
+      "shuffled": 0.0,
+      "top1": 0.0125,
+      "top5": 0.045,
+      "mrr": 0.049583763370348456
+    },
+    {
+      "seed": 3,
+      "noise": 0,
+      "method": "raw",
+      "shuffled": 0.005,
+      "top1": 0.3725,
+      "top5": 0.7525,
+      "mrr": 0.5379598799923376
+    },
+    {
+      "seed": 3,
+      "noise": 0,
+      "method": "topology",
+      "shuffled": 0.0025,
+      "top1": 0.41,
+      "top5": 0.785,
+      "mrr": 0.5730124594621914
+    },
+    {
+      "seed": 3,
+      "noise": 0.25,
+      "method": "raw",
+      "shuffled": 0.0025,
+      "top1": 0.2275,
+      "top5": 0.585,
+      "mrr": 0.39286168195719184
+    },
+    {
+      "seed": 3,
+      "noise": 0.25,
+      "method": "topology",
+      "shuffled": 0.0025,
+      "top1": 0.4,
+      "top5": 0.785,
+      "mrr": 0.5659824411337786
+    },
+    {
+      "seed": 3,
+      "noise": 0.5,
+      "method": "raw",
+      "shuffled": 0.0,
+      "top1": 0.095,
+      "top5": 0.31,
+      "mrr": 0.2179920579884719
+    },
+    {
+      "seed": 3,
+      "noise": 0.5,
+      "method": "topology",
+      "shuffled": 0.0025,
+      "top1": 0.225,
+      "top5": 0.5925,
+      "mrr": 0.3925814753745815
+    },
+    {
+      "seed": 3,
+      "noise": 0.75,
+      "method": "raw",
+      "shuffled": 0.0,
+      "top1": 0.0125,
+      "top5": 0.0575,
+      "mrr": 0.05084133150248611
+    },
+    {
+      "seed": 3,
+      "noise": 0.75,
+      "method": "topology",
+      "shuffled": 0.0025,
+      "top1": 0.0175,
+      "top5": 0.0525,
+      "mrr": 0.05033776994042911
+    },
+    {
+      "seed": 4,
+      "noise": 0,
+      "method": "raw",
+      "shuffled": 0.005,
+      "top1": 0.41,
+      "top5": 0.825,
+      "mrr": 0.5860623777420046
+    },
+    {
+      "seed": 4,
+      "noise": 0,
+      "method": "topology",
+      "shuffled": 0.005,
+      "top1": 0.44,
+      "top5": 0.82,
+      "mrr": 0.6024857921742879
+    },
+    {
+      "seed": 4,
+      "noise": 0.25,
+      "method": "raw",
+      "shuffled": 0.0,
+      "top1": 0.25,
+      "top5": 0.61,
+      "mrr": 0.4199534567943776
+    },
+    {
+      "seed": 4,
+      "noise": 0.25,
+      "method": "topology",
+      "shuffled": 0.0075,
+      "top1": 0.39,
+      "top5": 0.8225,
+      "mrr": 0.5712437778200274
+    },
+    {
+      "seed": 4,
+      "noise": 0.5,
+      "method": "raw",
+      "shuffled": 0.005,
+      "top1": 0.0575,
+      "top5": 0.265,
+      "mrr": 0.16593994994341998
+    },
+    {
+      "seed": 4,
+      "noise": 0.5,
+      "method": "topology",
+      "shuffled": 0.0025,
+      "top1": 0.2625,
+      "top5": 0.6125,
+      "mrr": 0.4187744917401472
+    },
+    {
+      "seed": 4,
+      "noise": 0.75,
+      "method": "raw",
+      "shuffled": 0.0025,
+      "top1": 0.01,
+      "top5": 0.04,
+      "mrr": 0.04179288196280883
+    },
+    {
+      "seed": 4,
+      "noise": 0.75,
+      "method": "topology",
+      "shuffled": 0.01,
+      "top1": 0.0075,
+      "top5": 0.08,
+      "mrr": 0.04782548569084853
+    }
+  ],
+  "epochs": 80
+}

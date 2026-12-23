@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spectral Alignment Under Graph Corruption — Experimental Report</title>
+<style>
+  :root {
+    --bg: #f8f7f4;
+    --surface: #ffffff;
+    --surface-muted: #f2f0eb;
+    --border: #e3dfd7;
+    --border-strong: #cfc9be;
+    --text: #18181b;
+    --text-muted: #57534e;
+    --text-subtle: #78716c;
+    --clean: #0f766e;
+    --clean-soft: rgba(15, 118, 110, 0.14);
+    --raw: #c2410c;
+    --raw-soft: rgba(194, 65, 12, 0.14);
+    --filtered: #1d4ed8;
+    --filtered-soft: rgba(29, 78, 216, 0.15);
+    --positive: #15803d;
+    --negative: #b91c1c;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(24, 24, 27, 0.05), 0 4px 14px rgba(24, 24, 27, 0.04);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 36px 24px 64px;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+    margin-bottom: 28px;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--filtered);
+    margin-bottom: 8px;
+  }
+
+  h1 {
+    margin: 0 0 10px;
+    font-size: clamp(24px, 3.2vw, 34px);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    margin: 0;
+    color: var(--text-muted);
+    max-width: 78ch;
+    font-size: 15px;
+  }
+
+  .meta-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .pill {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .control-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .control-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-subtle);
+    margin-right: 4px;
+  }
+
+  .seg-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .seg-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .seg-btn.active {
+    background: var(--text);
+    border-color: var(--text);
+    color: #ffffff;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent, var(--border));
+  }
+
+  .kpi-card.clean { --accent: var(--clean); }
+  .kpi-card.raw { --accent: var(--raw); }
+  .kpi-card.filtered { --accent: var(--filtered); }
+  .kpi-card.gain { --accent: var(--positive); }
+
+  .kpi-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+
+  .kpi-value {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .kpi-sub {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+
+  @media (max-width: 900px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  .card-caption {
+    font-size: 12.5px;
+    color: var(--text-subtle);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  svg.chart {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(24, 24, 27, 0.95);
+    color: #fafafa;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    line-height: 1.5;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    opacity: 0;
+    transition: opacity 0.1s ease;
+    z-index: 20;
+    min-width: 190px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  th, td {
+    padding: 10px 12px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+  }
+
+  th {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-subtle);
+    background: var(--surface-muted);
+  }
+
+  th:first-child, td:first-child {
+    text-align: left;
+  }
+
+  tbody tr:hover {
+    background: #faf9f6;
+  }
+
+  tfoot td {
+    font-weight: 650;
+    background: var(--surface-muted);
+    border-top: 1.5px solid var(--border-strong);
+    border-bottom: none;
+  }
+
+  .delta-pos { color: var(--positive); font-weight: 600; }
+  .delta-neg { color: var(--negative); font-weight: 600; }
+  .delta-zero { color: var(--text-subtle); }
+
+  .scope-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 22px;
+  }
+
+  .scope-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+
+  .scope-box h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .scope-box p, .scope-box ul {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+
+  .scope-box ul {
+    padding-left: 18px;
+  }
+
+  .scope-box li + li {
+    margin-top: 5px;
+  }
+
+  .empty-state {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  footer {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--text-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="eyebrow">Spectral Alignment Experiment · Inspired by arXiv:2610.39302v1</div>
+    <h1>When does filtering noisy pairs help?</h1>
+    <p class="subtitle">
+      Can a digit’s edges identify its exact pixel image among 899 candidates? With half the graph links replaced at random, filtering raised accuracy from <b>5.81% to 13.73%</b>. When replacements came from nearby images (neighbor ranks 16–60), the gain shrank from 7.92 to 4.61 percentage points, from <b>12.70% to 17.31%</b>. On clean links, accuracy fell from 32.41% to 29.99%. The charts below show random replacements across five runs.
+    </p>
+    <div class="meta-pills" id="meta-pills"></div>
+  </header>
+
+  <section class="controls-bar" aria-label="Experiment controls">
+    <div class="control-group">
+      <span class="control-label">Corruption (noise)</span>
+      <div id="noise-selector" class="control-group"></div>
+    </div>
+    <div class="control-group">
+      <span class="control-label">Uncertainty</span>
+      <button type="button" class="seg-btn active" data-unc="ci95">95% CI</button>
+      <button type="button" class="seg-btn" data-unc="sd">±1 SD</button>
+    </div>
+  </section>
+
+  <section class="kpi-grid" id="kpi-grid" aria-label="Summary metrics"></section>
+
+  <section class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Held-Out Exact Top-1 Retrieval vs. Graph Corruption</h2>
+          <div class="card-caption">Mean across paired seeds with uncertainty bands; click any noise level to inspect.</div>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background:var(--clean)"></span>Clean</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--filtered)"></span>Filtered</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--raw)"></span>Raw (corrupted)</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <svg id="main-chart" class="chart" viewBox="0 0 640 340" role="img" aria-label="Top-1 retrieval across corruption levels"></svg>
+        <div id="main-tooltip" class="tooltip"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="paired-chart-title">Paired Seed Trajectory</h2>
+          <div class="card-caption">Within-seed shift from raw corrupted graph to filtered graph.</div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <svg id="paired-chart" class="chart" viewBox="0 0 420 340" role="img" aria-label="Paired seed comparison"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title" id="table-title">Paired Seed Results</h2>
+        <div class="card-caption">Exact held-out top-1 retrieval fraction (shown as %) for each random seed at the selected corruption level.</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Seed</th>
+            <th>Clean</th>
+            <th>Raw</th>
+            <th>Filtered</th>
+            <th>Gain (Filtered − Raw)</th>
+            <th>Gap Recovered</th>
+          </tr>
+        </thead>
+        <tbody id="paired-tbody"></tbody>
+        <tfoot id="paired-tfoot"></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="scope-grid" aria-label="Methodology and scope">
+    <div class="scope-box">
+      <h3>Experimental Design</h3>
+      <ul>
+        <li><strong>Dataset:</strong> <code>sklearn.datasets.load_digits</code> (1,797 8×8 images; 50/50 split into 898 anchor nodes and 899 held-out test nodes per seed).</li>
+        <li><strong>Two Views:</strong> View 1 builds a self-tuned Gaussian 15-NN graph from standardized pixel intensities; View 2 builds a 15-NN graph from standardized spatial gradients (<code>gx</code>, <code>gy</code>, <code>|g|</code>).</li>
+        <li><strong>Corruption:</strong> Random undirected edge swaps rewire a fraction <code>noise</code> of View 2's edges to random non-edges, preserving edge count and weight distribution.</li>
+        <li><strong>Methods:</strong> <code>clean</code> (uncorrupted View 2), <code>raw</code> (corrupted View 2), and <code>filtered</code> (corrupted View 2 reweighted using View 2's own local feature distances with per-node 25th-percentile scale &tau;<sub>i</sub> and power 2.0—no labels or cross-view pairs).</li>
+        <li><strong>Alignment &amp; Metric:</strong> Top-16 non-trivial eigenvectors of <code>D<sup>−1/2</sup>WD<sup>−1/2</sup></code> (row-normalized), aligned via orthogonal Procrustes on anchors, scored by exact top-1 held-out cosine retrieval.</li>
+      </ul>
+    </div>
+    <div class="scope-box">
+      <h3>Connection to Paper &amp; Precise Scope</h3>
+      <p>
+        Inspired by Balestriero &amp; LeCun (<em>Proving and Improving the Platonic Representation Hypothesis with JEPAs</em>, arXiv:2610.39302v1), which shows that two views of the same underlying world align up to a single orthogonal rotation when positive pairs are clean observations, while corrupted views degrade alignment.
+      </p>
+      <p style="margin-top:8px;">
+        Both graphs include all images. Only the rotation fit excludes test pairs. The filter can read the intact gradients, so rebuilding the original graph is possible and scores higher. This experiment tests a spectral model on digits. It does not establish gains for neural JEPAs.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Standalone report generated by <code>build_report.py</code></span>
+    <span id="footer-stats"></span>
+  </footer>
+</div>
+
+<script>
+const EMBEDDED_RESULTS = __RESULTS_JSON__;
+
+(function () {
+  const rows = Array.isArray(EMBEDDED_RESULTS && EMBEDDED_RESULTS.rows)
+    ? EMBEDDED_RESULTS.rows
+    : [];
+
+  const METHODS = ["clean", "raw", "filtered"];
+  const COLORS = {
+    clean: "#0f766e",
+    raw: "#c2410c",
+    filtered: "#1d4ed8"
+  };
+
+  if (!rows.length) {
+    document.getElementById("kpi-grid").innerHTML =
+      '<div class="card empty-state" style="grid-column:1/-1">No rows found in embedded results.json.</div>';
+    return;
+  }
+
+  // Unique sorted noise levels and seeds
+  const noiseLevels = Array.from(new Set(rows.map(r => Number(r.noise)))).sort((a, b) => a - b);
+  const seeds = Array.from(new Set(rows.map(r => r.seed))).sort((a, b) => Number(a) - Number(b));
+  const maxObserved = Math.max(...rows.map(r => Number(r.top1)), 0.1);
+  const yMax = Math.min(1.0, Math.ceil((maxObserved + 0.04) * 10) / 10);
+
+  // Student-t 95% critical values for df = 1..30 (fallback 1.96)
+  const T_CRIT_95 = {
+    1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571,
+    6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262, 10: 2.228,
+    11: 2.201, 12: 2.179, 13: 2.160, 14: 2.145, 15: 2.131,
+    16: 2.120, 17: 2.110, 18: 2.101, 19: 2.093, 20: 2.086,
+    21: 2.080, 22: 2.074, 23: 2.069, 24: 2.064, 25: 2.060,
+    26: 2.056, 27: 2.052, 28: 2.048, 29: 2.045, 30: 2.042
+  };
+
+  function stats(values) {
+    const n = values.length;
+    if (!n) return { n: 0, mean: NaN, sd: NaN, ci95: NaN, min: NaN, max: NaN };
+    const mean = values.reduce((a, b) => a + b, 0) / n;
+    if (n === 1) return { n: 1, mean, sd: 0, ci95: 0, min: mean, max: mean };
+    const variance = values.reduce((acc, v) => acc + (v - mean) ** 2, 0) / (n - 1);
+    const sd = Math.sqrt(variance);
+    const tCrit = T_CRIT_95[n - 1] || 1.96;
+    const ci95 = tCrit * (sd / Math.sqrt(n));
+    return { n, mean, sd, ci95, min: Math.min(...values), max: Math.max(...values) };
+  }
+
+  function fmtPct(v, digits = 1) {
+    return Number.isFinite(v) ? (v * 100).toFixed(digits) + "%" : "—";
+  }
+
+  function fmtPts(v, digits = 1) {
+    if (!Number.isFinite(v)) return "—";
+    const sign = v > 0 ? "+" : "";
+    return sign + (v * 100).toFixed(digits) + " pp";
+  }
+
+  function fmtNoise(n) {
+    return Number(n).toFixed(2).replace(/\.00$/, "");
+  }
+
+  // Group by noise -> method -> values, and noise -> seed -> method -> top1
+  const byNoise = new Map();
+  for (const nl of noiseLevels) {
+    byNoise.set(nl, { clean: [], raw: [], filtered: [], bySeed: new Map() });
+  }
+  for (const r of rows) {
+    const nl = Number(r.noise);
+    const bucket = byNoise.get(nl);
+    if (!bucket) continue;
+    if (METHODS.includes(r.method)) {
+      bucket[r.method].push(Number(r.top1));
+      if (!bucket.bySeed.has(r.seed)) bucket.bySeed.set(r.seed, {});
+      bucket.bySeed.get(r.seed)[r.method] = Number(r.top1);
+    }
+  }
+
+  // State
+  let selectedNoise = noiseLevels.find(n => n > 0) ?? noiseLevels[0];
+  let uncMode = "ci95"; // "ci95" | "sd"
+
+  // Meta pills & footer
+  const ctrl = EMBEDDED_RESULTS && EMBEDDED_RESULTS.controls;
+  const pills = [
+    `Seeds: ${seeds.length}`,
+    `Noise levels: ${noiseLevels.map(fmtNoise).join(", ")}`,
+    `Runs: ${rows.length}`
+  ];
+  if (ctrl && Number.isFinite(ctrl.chance_top1)) {
+    pills.push(`Chance: ${(ctrl.chance_top1 * 100).toFixed(2)}%`);
+  }
+  if (ctrl && Number.isFinite(ctrl.shuffled_anchors_mean)) {
+    pills.push(`Shuffled anchors: ${(ctrl.shuffled_anchors_mean * 100).toFixed(2)}%`);
+  }
+  document.getElementById("meta-pills").innerHTML = pills.map(t => `<span class="pill">${t}</span>`).join("");
+
+  document.getElementById("footer-stats").textContent =
+    `${rows.length} observations · ${seeds.length} paired seeds · uncertainty shown as 95% t-CI or ±1 SD`;
+
+  // Build noise selector
+  const noiseSelectorEl = document.getElementById("noise-selector");
+  function renderNoiseSelector() {
+    noiseSelectorEl.innerHTML = noiseLevels.map(nl => `
+      <button type="button" class="seg-btn ${nl === selectedNoise ? "active" : ""}" data-noise="${nl}">
+        ${fmtNoise(nl)}
+      </button>
+    `).join("");
+    noiseSelectorEl.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedNoise = Number(btn.dataset.noise);
+        renderAll();
+      });
+    });
+  }
+
+  // Uncertainty toggle
+  document.querySelectorAll('[data-unc]').forEach(btn => {
+    btn.addEventListener("click", () => {
+      uncMode = btn.dataset.unc;
+      document.querySelectorAll('[data-unc]').forEach(b => b.classList.toggle("active", b === btn));
+      renderAll();
+    });
+  });
+
+  function uncHalfWidth(st) {
+    return uncMode === "ci95" ? st.ci95 : st.sd;
+  }
+
+  function uncLabel() {
+    return uncMode === "ci95" ? "95% CI" : "±1 SD";
+  }
+
+  function renderKPIs() {
+    const bucket = byNoise.get(selectedNoise);
+    const sClean = stats(bucket.clean);
+    const sRaw = stats(bucket.raw);
+    const sFilt = stats(bucket.filtered);
+
+    const pairedDiffs = [];
+    for (const s of seeds) {
+      const m = bucket.bySeed.get(s);
+      if (m && Number.isFinite(m.filtered) && Number.isFinite(m.raw)) {
+        pairedDiffs.push(m.filtered - m.raw);
+      }
+    }
+    const sDiff = stats(pairedDiffs);
+    const wins = pairedDiffs.filter(d => d > 0).length;
+
+    document.getElementById("kpi-grid").innerHTML = `
+      <div class="kpi-card clean">
+        <div class="kpi-label">Clean (Reference)</div>
+        <div class="kpi-value">${fmtPct(sClean.mean)}</div>
+        <div class="kpi-sub">± ${(uncHalfWidth(sClean) * 100).toFixed(1)} pp (${uncLabel()}, n=${sClean.n})</div>
+      </div>
+      <div class="kpi-card raw">
+        <div class="kpi-label">Raw (Noise = ${fmtNoise(selectedNoise)})</div>
+        <div class="kpi-value">${fmtPct(sRaw.mean)}</div>
+        <div class="kpi-sub">± ${(uncHalfWidth(sRaw) * 100).toFixed(1)} pp (${uncLabel()}, n=${sRaw.n})</div>
+      </div>
+      <div class="kpi-card filtered">
+        <div class="kpi-label">Filtered (Noise = ${fmtNoise(selectedNoise)})</div>
+        <div class="kpi-value">${fmtPct(sFilt.mean)}</div>
+        <div class="kpi-sub">± ${(uncHalfWidth(sFilt) * 100).toFixed(1)} pp (${uncLabel()}, n=${sFilt.n})</div>
+      </div>
+      <div class="kpi-card gain">
+        <div class="kpi-label">Paired Gain (Filtered − Raw)</div>
+        <div class="kpi-value" style="color:${sDiff.mean >= 0 ? "var(--positive)" : "var(--negative)"}">${fmtPts(sDiff.mean)}</div>
+        <div class="kpi-sub">± ${(uncHalfWidth(sDiff) * 100).toFixed(1)} pp · wins ${wins}/${pairedDiffs.length} seeds</div>
+      </div>
+    `;
+  }
+
+  function renderMainChart() {
+    const svg = document.getElementById("main-chart");
+    const tooltip = document.getElementById("main-tooltip");
+    const W = 640, H = 340;
+    const pad = { top: 20, right: 24, bottom: 48, left: 56 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    const minX = noiseLevels[0];
+    const maxX = noiseLevels[noiseLevels.length - 1];
+    const xSpan = maxX - minX || 1;
+
+    const xScale = v => noiseLevels.length === 1
+      ? pad.left + plotW / 2
+      : pad.left + ((v - minX) / xSpan) * plotW;
+    const yScale = v => pad.top + (1 - Math.max(0, Math.min(yMax, v)) / yMax) * plotH;
+
+    let html = "";
+
+    // Horizontal gridlines
+    const nTicks = 4;
+    for (let i = 0; i <= nTicks; i++) {
+      const t = (yMax * i) / nTicks;
+      const y = yScale(t);
+      html += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e7e4dc" stroke-width="1"/>`;
+      html += `<text x="${pad.left - 10}" y="${y + 4}" text-anchor="end" font-family="ui-monospace,monospace" font-size="11" fill="#78716c">${(t * 100).toFixed(0)}%</text>`;
+    }
+
+    // Selected noise vertical highlight
+    const selX = xScale(selectedNoise);
+    html += `<line x1="${selX}" y1="${pad.top}" x2="${selX}" y2="${H - pad.bottom}" stroke="#18181b" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.45"/>`;
+
+    // Axes
+    html += `<line x1="${pad.left}" y1="${H - pad.bottom}" x2="${W - pad.right}" y2="${H - pad.bottom}" stroke="#a8a29e" stroke-width="1.2"/>`;
+    html += `<line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${H - pad.bottom}" stroke="#a8a29e" stroke-width="1.2"/>`;
+
+    // X ticks
+    for (const nl of noiseLevels) {
+      const x = xScale(nl);
+      const isSel = nl === selectedNoise;
+      html += `<line x1="${x}" y1="${H - pad.bottom}" x2="${x}" y2="${H - pad.bottom + 5}" stroke="#78716c" stroke-width="1"/>`;
+      html += `<text x="${x}" y="${H - pad.bottom + 20}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="${isSel ? "700" : "400"}" fill="${isSel ? "#18181b" : "#78716c"}">${fmtNoise(nl)}</text>`;
+    }
+
+    // Axis labels
+    html += `<text x="${pad.left + plotW / 2}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="600" fill="#57534e">Second-Graph Corruption Level (noise)</text>`;
+    html += `<text x="15" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="12" font-weight="600" fill="#57534e" transform="rotate(-90 15 ${pad.top + plotH / 2})">Held-Out Top-1 Retrieval</text>`;
+
+    // Series: bands, lines, error bars, points
+    for (const method of ["clean", "raw", "filtered"]) {
+      const pts = noiseLevels.map(nl => {
+        const st = stats(byNoise.get(nl)[method]);
+        const hw = uncHalfWidth(st);
+        return {
+          nl,
+          x: xScale(nl),
+          y: yScale(st.mean),
+          yLo: yScale(Math.max(0, st.mean - hw)),
+          yHi: yScale(Math.min(1, st.mean + hw)),
+          st
+        };
+      });
+
+      // Uncertainty ribbon
+      if (pts.length > 1) {
+        const upper = pts.map(p => `${p.x},${p.yHi}`).join(" ");
+        const lower = pts.slice().reverse().map(p => `${p.x},${p.yLo}`).join(" ");
+        html += `<polygon points="${upper} ${lower}" fill="${COLORS[method]}" opacity="0.13"/>`;
+
+        const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x},${p.y}`).join(" ");
+        const dash = method === "clean" ? 'stroke-dasharray="6 4"' : "";
+        html += `<path d="${linePath}" fill="none" stroke="${COLORS[method]}" stroke-width="2.4" ${dash}/>`;
+      }
+
+      // Error bars & points
+      for (const p of pts) {
+        html += `<line x1="${p.x}" y1="${p.yLo}" x2="${p.x}" y2="${p.yHi}" stroke="${COLORS[method]}" stroke-width="1.5" opacity="0.75"/>`;
+        html += `<line x1="${p.x - 3.5}" y1="${p.yLo}" x2="${p.x + 3.5}" y2="${p.yLo}" stroke="${COLORS[method]}" stroke-width="1.5" opacity="0.75"/>`;
+        html += `<line x1="${p.x - 3.5}" y1="${p.yHi}" x2="${p.x + 3.5}" y2="${p.yHi}" stroke="${COLORS[method]}" stroke-width="1.5" opacity="0.75"/>`;
+        const r = p.nl === selectedNoise ? 5.2 : 3.8;
+        html += `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${COLORS[method]}" stroke="#ffffff" stroke-width="1.6"/>`;
+      }
+    }
+
+    // Interactive invisible hit columns per noise level
+    const colW = noiseLevels.length > 1 ? Math.max(24, plotW / noiseLevels.length) : plotW;
+    for (const nl of noiseLevels) {
+      const x = xScale(nl);
+      html += `<rect class="hit-col" data-noise="${nl}" x="${x - colW / 2}" y="${pad.top}" width="${colW}" height="${plotH}" fill="transparent" style="cursor:pointer"/>`;
+    }
+
+    svg.innerHTML = html;
+
+    svg.querySelectorAll(".hit-col").forEach(rect => {
+      const nl = Number(rect.dataset.noise);
+      rect.addEventListener("click", () => {
+        selectedNoise = nl;
+        renderAll();
+      });
+      rect.addEventListener("mouseenter", () => {
+        const b = byNoise.get(nl);
+        const sC = stats(b.clean), sF = stats(b.filtered), sR = stats(b.raw);
+        tooltip.innerHTML = `
+          <div style="font-weight:700;margin-bottom:4px;border-bottom:1px solid #3f3f46;padding-bottom:3px">noise = ${fmtNoise(nl)} (${uncLabel()})</div>
+          <div style="color:#5eead4">clean:    ${fmtPct(sC.mean)} ± ${(uncHalfWidth(sC)*100).toFixed(1)}</div>
+          <div style="color:#93c5fd">filtered: ${fmtPct(sF.mean)} ± ${(uncHalfWidth(sF)*100).toFixed(1)}</div>
+          <div style="color:#fdba74">raw:      ${fmtPct(sR.mean)} ± ${(uncHalfWidth(sR)*100).toFixed(1)}</div>
+          <div style="margin-top:4px;color:#86efac">Δ (filt−raw): ${fmtPts(sF.mean - sR.mean)}</div>
+        `;
+        tooltip.style.opacity = "1";
+      });
+      rect.addEventListener("mousemove", e => {
+        const bounds = svg.parentElement.getBoundingClientRect();
+        let left = e.clientX - bounds.left + 14;
+        if (left + 200 > bounds.width) left = e.clientX - bounds.left - 205;
+        const top = Math.max(6, e.clientY - bounds.top - 24);
+        tooltip.style.left = left + "px";
+        tooltip.style.top = top + "px";
+      });
+      rect.addEventListener("mouseleave", () => {
+        tooltip.style.opacity = "0";
+      });
+    });
+  }
+
+  function renderPairedChart() {
+    const svg = document.getElementById("paired-chart");
+    document.getElementById("paired-chart-title").textContent =
+      `Paired Seed Trajectory (noise = ${fmtNoise(selectedNoise)})`;
+
+    const W = 420, H = 340;
+    const pad = { top: 24, right: 34, bottom: 44, left: 54 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    const bucket = byNoise.get(selectedNoise);
+    const cols = [
+      { key: "raw", label: "Raw", x: pad.left + plotW * 0.14 },
+      { key: "filtered", label: "Filtered", x: pad.left + plotW * 0.54 },
+      { key: "clean", label: "Clean", x: pad.left + plotW * 0.90 }
+    ];
+    const yScale = v => pad.top + (1 - Math.max(0, Math.min(yMax, v)) / yMax) * plotH;
+
+    let html = "";
+    const nTicks = 4;
+    for (let i = 0; i <= nTicks; i++) {
+      const t = (yMax * i) / nTicks;
+      const y = yScale(t);
+      html += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e7e4dc" stroke-width="1"/>`;
+      html += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-family="ui-monospace,monospace" font-size="11" fill="#78716c">${(t * 100).toFixed(0)}%</text>`;
+    }
+
+    for (const c of cols) {
+      html += `<line x1="${c.x}" y1="${pad.top}" x2="${c.x}" y2="${H - pad.bottom}" stroke="#e7e4dc" stroke-width="1.2"/>`;
+      html += `<text x="${c.x}" y="${H - pad.bottom + 20}" text-anchor="middle" font-size="12" font-weight="600" fill="#57534e">${c.label}</text>`;
+    }
+
+    // Individual paired seed lines
+    for (const s of seeds) {
+      const m = bucket.bySeed.get(s) || {};
+      if (Number.isFinite(m.raw) && Number.isFinite(m.filtered)) {
+        const improved = m.filtered >= m.raw;
+        html += `<line x1="${cols[0].x}" y1="${yScale(m.raw)}" x2="${cols[1].x}" y2="${yScale(m.filtered)}" stroke="${improved ? "#1d4ed8" : "#b91c1c"}" stroke-width="1.6" opacity="0.45"/>`;
+      }
+      if (Number.isFinite(m.filtered) && Number.isFinite(m.clean)) {
+        html += `<line x1="${cols[1].x}" y1="${yScale(m.filtered)}" x2="${cols[2].x}" y2="${yScale(m.clean)}" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.3"/>`;
+      }
+      for (const c of cols) {
+        if (Number.isFinite(m[c.key])) {
+          html += `<circle cx="${c.x}" cy="${yScale(m[c.key])}" r="3.8" fill="${COLORS[c.key]}" opacity="0.7"/>`;
+        }
+      }
+    }
+
+    // Bold mean trajectory
+    const sRaw = stats(bucket.raw).mean;
+    const sFilt = stats(bucket.filtered).mean;
+    const sClean = stats(bucket.clean).mean;
+    if (Number.isFinite(sRaw) && Number.isFinite(sFilt)) {
+      html += `<line x1="${cols[0].x}" y1="${yScale(sRaw)}" x2="${cols[1].x}" y2="${yScale(sFilt)}" stroke="#18181b" stroke-width="3"/>`;
+    }
+    if (Number.isFinite(sFilt) && Number.isFinite(sClean)) {
+      html += `<line x1="${cols[1].x}" y1="${yScale(sFilt)}" x2="${cols[2].x}" y2="${yScale(sClean)}" stroke="#18181b" stroke-width="2" stroke-dasharray="4 3"/>`;
+    }
+    for (const [idx, val] of [[0, sRaw], [1, sFilt], [2, sClean]]) {
+      if (Number.isFinite(val)) {
+        html += `<circle cx="${cols[idx].x}" cy="${yScale(val)}" r="5.5" fill="${COLORS[cols[idx].key]}" stroke="#18181b" stroke-width="2"/>`;
+      }
+    }
+
+    svg.innerHTML = html;
+  }
+
+  function renderTable() {
+    document.getElementById("table-title").textContent =
+      `Paired Seed Results (noise = ${fmtNoise(selectedNoise)})`;
+
+    const bucket = byNoise.get(selectedNoise);
+    const tbody = document.getElementById("paired-tbody");
+    const tfoot = document.getElementById("paired-tfoot");
+
+    const diffs = [];
+    const recs = [];
+
+    tbody.innerHTML = seeds.map(s => {
+      const m = bucket.bySeed.get(s) || {};
+      const diff = (Number.isFinite(m.filtered) && Number.isFinite(m.raw)) ? (m.filtered - m.raw) : NaN;
+      const gap = (Number.isFinite(m.clean) && Number.isFinite(m.raw)) ? (m.clean - m.raw) : NaN;
+      const rec = (Number.isFinite(diff) && Number.isFinite(gap) && gap > 1e-9) ? (diff / gap) : NaN;
+
+      if (Number.isFinite(diff)) diffs.push(diff);
+      if (Number.isFinite(rec)) recs.push(rec);
+
+      const cls = !Number.isFinite(diff) ? "delta-zero" : diff > 0 ? "delta-pos" : diff < 0 ? "delta-neg" : "delta-zero";
+      return `
+        <tr>
+          <td>seed ${s}</td>
+          <td>${fmtPct(m.clean)}</td>
+          <td>${fmtPct(m.raw)}</td>
+          <td>${fmtPct(m.filtered)}</td>
+          <td class="${cls}">${fmtPts(diff)}</td>
+          <td>${Number.isFinite(rec) ? (rec * 100).toFixed(0) + "%" : "—"}</td>
+        </tr>
+      `;
+    }).join("");
+
+    const sC = stats(bucket.clean);
+    const sR = stats(bucket.raw);
+    const sF = stats(bucket.filtered);
+    const sD = stats(diffs);
+    const sRec = stats(recs);
+    const u = uncLabel();
+
+    tfoot.innerHTML = `
+      <tr>
+        <td>Mean ± ${u}</td>
+        <td>${fmtPct(sC.mean)} ± ${(uncHalfWidth(sC)*100).toFixed(1)}</td>
+        <td>${fmtPct(sR.mean)} ± ${(uncHalfWidth(sR)*100).toFixed(1)}</td>
+        <td>${fmtPct(sF.mean)} ± ${(uncHalfWidth(sF)*100).toFixed(1)}</td>
+        <td class="${sD.mean >= 0 ? "delta-pos" : "delta-neg"}">${fmtPts(sD.mean)} ± ${(uncHalfWidth(sD)*100).toFixed(1)}</td>
+        <td>${Number.isFinite(sRec.mean) ? (sRec.mean * 100).toFixed(0) + "%" : "—"}</td>
+      </tr>
+    `;
+  }
+
+  function renderAll() {
+    renderNoiseSelector();
+    renderKPIs();
+    renderMainChart();
+    renderPairedChart();
+    renderTable();
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

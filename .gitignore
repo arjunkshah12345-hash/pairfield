@@ -1,0 +1,7 @@
+__pycache__/
+*.log
+*.zip
+/paper.*
+CHECKPOINT.md
+.DS_Store
+.venv/
